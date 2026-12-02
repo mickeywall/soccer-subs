@@ -1,6 +1,6 @@
 # Tests
 
-Browser tests that drive the real app in headless Chromium with a fake clock, so a 44-minute game runs in seconds. They cover lineups and fairness, notifications, the End game button, red cards and playing a man down, score and cards, live sharing, voice commands and teams.
+Browser tests that drive the real app in headless Chromium with a fake clock, so a 44-minute game runs in seconds. They cover lineups and fairness, notifications, the End game button, red cards and playing a man down, score and cards, live sharing, voice commands, teams and the practice planner.
 
 ```
 npm install --no-save playwright

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d7a3b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Practice Planner</title>
+<style>
+:root{
+  --bg:#edf1e9; --surface:#ffffff; --surface-2:#e3e9dd; --ink:#13200f; --ink-2:#4b5b45; --line:#cdd6c7;
+  --pitch:#1d7a3b; --pitch-ink:#ffffff; --alert:#d9480f; --alert-bg:#fff0e6; --warn-bg:#fff6d6; --warn:#a86b00;
+  --bench:#2f6f9f; --focus:#0b57d0; --grass:#3b9a5a; --grass-2:#358f53; --chalk:rgba(255,255,255,.75); --hi:#e8590c; --lo:#2f6f9f; --red:#d92d20; --green:#168a3f;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1510; --surface:#16211a; --surface-2:#223027; --ink:#e7efe4; --ink-2:#a3b4a0; --line:#2c3d31;
+    --pitch:#3fb862; --pitch-ink:#07140b; --alert:#ff8a50; --alert-bg:#3a2012; --warn-bg:#35300f; --warn:#f2c14e;
+    --bench:#6fb1e0; --focus:#8ab4f8; --grass:#1f5f3a; --grass-2:#1b5634; --chalk:rgba(255,255,255,.5); --hi:#ff8a50; --lo:#6fb1e0; --red:#ff6b5e; --green:#4cd07a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1510; --surface:#16211a; --surface-2:#223027; --ink:#e7efe4; --ink-2:#a3b4a0; --line:#2c3d31;
+  --pitch:#3fb862; --pitch-ink:#07140b; --alert:#ff8a50; --alert-bg:#3a2012; --warn-bg:#35300f; --warn:#f2c14e;
+  --bench:#6fb1e0; --focus:#8ab4f8; --grass:#1f5f3a; --grass-2:#1b5634; --chalk:rgba(255,255,255,.5); --hi:#ff8a50; --lo:#6fb1e0; --red:#ff6b5e; --green:#4cd07a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 var(--font);
+  padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(32px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+h1{font-size:1.2rem;margin:0;letter-spacing:-.01em}
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin:0;font-weight:700}
+.hint{margin:0;font-size:.85rem;color:var(--ink-2)}
+.warn{color:var(--warn);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface-2);font-weight:650;padding:10px 14px;border-radius:12px;min-height:48px;touch-action:manipulation;cursor:pointer}
+.btn.primary{background:var(--pitch);color:var(--pitch-ink);border-color:transparent}
+.btn.big{min-height:60px;font-size:1.15rem}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;color:var(--alert);border-color:var(--alert)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper b{min-width:3.4ch;text-align:center;font-variant-numeric:tabular-nums;font-size:1.1rem}
+.stepper .btn{min-width:44px;padding:6px 0}
+.stepper.s .btn{min-height:40px;min-width:40px}
+.field-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field-row label,.lbl{font-weight:600}
+.f{display:flex;flex-direction:column;gap:4px}
+select,input[type=text],input[type=date],textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;max-width:100%;width:100%}
+.field-row select,.field-row input{width:auto}
+textarea{min-height:84px;resize:vertical}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs .btn{min-height:44px}
+.tabs .btn.cur,.chips .btn.cur{background:var(--pitch);color:var(--pitch-ink);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .btn{min-height:36px;padding:4px 11px;font-size:.88rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:6px;padding:1px 7px;color:var(--ink-2);white-space:nowrap}
+.meter{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--pitch);border-radius:99px}
+.meter.over i{background:var(--alert)}
+.item{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.item:first-of-type{border-top:0;padding-top:0}
+.item .ln{display:grid;grid-template-columns:4.2ch 1fr auto;gap:10px;align-items:center}
+.item .t{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:.9rem}
+.item .nm{background:none;border:0;text-align:left;font-weight:650;padding:6px 0;min-height:40px;cursor:pointer}
+.detail{background:var(--surface-2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.detail p{margin:0;white-space:pre-wrap}
+.detail b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.drill{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.drill:first-of-type{border-top:0;padding-top:0}
+.drill .ln{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.drill .nm{background:none;border:0;text-align:left;font-weight:650;flex:1;padding:6px 0;min-height:40px;cursor:pointer}
+.meta{font-size:.82rem;color:var(--ink-2)}
+.empty{color:var(--ink-2);margin:0}
+.runclock{font-size:4.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:650;z-index:9;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'sidelineSubs.practice.v1', MAIN = 'sidelineSubs.v1';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS = ['Warm-up', 'Passing', 'Dribbling', 'Shooting', 'Defending', 'Small-sided', 'Goalkeeping', 'Game', 'Cool-down'];
+const COL = { 'Warm-up': '#e8a317', Passing: '#2f8fd0', Dribbling: '#8a5cd0', Shooting: '#d9480f', Defending: '#c2255c', 'Small-sided': '#2f9e5b', Goalkeeping: '#0c8f8f', Game: '#168a3f', 'Cool-down': '#7a8a96' };
+
+/* ============ starter drills (U10 friendly; edit or delete any of them) ============ */
+const D = (id, name, cat, min, minP, maxP, equip, setup, how, points) => ({ id: 'seed-' + id, name, cat, min, minP, maxP, equip, setup, how, points, seed: true });
+const SEEDS = [
+  D('dyn', 'Dribble and dynamic warm-up', 'Warm-up', 10, 4, 16, 'A ball each, 4 cones', 'Mark a 20x20 yard grid. Every player has a ball inside it.',
+    'Players dribble freely. On your call they change the move: sole rolls, toe taps, inside-outside touches, quick stop and turn, then high knees and heel flicks carrying the ball.', 'Head up, small touches, change direction, stay out of other kids’ way.'),
+  D('sharks', 'Sharks and minnows', 'Warm-up', 10, 6, 16, 'A ball for each minnow, cones', 'A 25x15 yard area with a safe line at each end. Two or three sharks (no ball) in the middle; everyone else is a minnow with a ball on one end line.',
+    'Minnows dribble to the far line. Sharks try to win a ball and kick it out. A minnow who loses the ball becomes a shark. Last minnows win.', 'Close control when pressured, shield with your body, look for space before you go.'),
+  D('pairs', 'Passing in pairs', 'Warm-up', 8, 4, 16, 'A ball per pair', 'Pairs about 8 yards apart.',
+    'Pass and receive with the inside of the foot. Round 1: two touches. Round 2: one touch. Round 3: move side to side or back and forth between passes. Switch to the weaker foot.', 'Plant foot beside the ball, lock the ankle, pass to your partner’s feet, first touch away from pressure.'),
+  D('gates', 'Passing gates', 'Passing', 12, 6, 16, '8 to 10 small gates (2 cones each), a ball per pair', 'Scatter the gates across a 30x30 yard area.',
+    'Pairs pass the ball through a gate to each other, then move to a new gate. Count how many gates in two minutes, then try to beat the score. Progress to one touch, then add a defender.', 'Weight of pass, communicate (call “yes” and the name), look up before passing.'),
+  D('rondo4', '4v1 keep-away (rondo)', 'Passing', 12, 5, 15, 'Cones, 2 colours of bibs, balls', 'A 10x10 yard square, four players on the corners and one defender in the middle. Make several squares so everyone plays.',
+    'The four pass around the outside and keep the ball from the defender. The defender who wins the ball or forces a mistake swaps with the passer who lost it. Count the passes in a row. Progress to 5v2 in a bigger square.', 'Show an angle for the passer, move after you pass, two touches or fewer, pass away from the defender.'),
+  D('diamond', 'Pass and follow diamond', 'Passing', 12, 8, 16, 'Cones, 2 balls', 'Four cones as a 12-yard diamond, a line of players at each corner.',
+    'The first player passes across to the opposite line and follows the pass to that line. Add a second ball. Then add a one-two with the next player before moving on.', 'Quality first touch, pass then move straight away, keep the lines tidy and call for the ball.'),
+  D('redlight', 'Red light, green light with the ball', 'Dribbling', 8, 4, 20, 'A ball each, cones', 'A 20x20 yard grid. Coach stands at one end.',
+    'Green light: dribble. Yellow light: slow, tiny touches. Red light: stop the ball under your sole. Then add colours for moves: blue = inside-outside, orange = pull-back turn.', 'Ball under control, listen and look up, sole on top of the ball when you stop.'),
+  D('dribblegates', 'Dribbling gates', 'Dribbling', 12, 4, 16, '8 to 10 gates (2 cones), a ball each', 'Scatter the gates in a 25x25 yard area.',
+    'Each player dribbles through as many different gates as possible in 60 seconds, counting out loud. Repeat with the weaker foot only, then with a move before each gate. Finish with a 1v1 version where a partner defends lightly.', 'Close control, speed up after the gate, change direction with the outside of the foot.'),
+  D('knockout', 'Dribble knock-out', 'Dribbling', 10, 6, 16, 'A ball each, cones', 'A 15x15 yard grid, everyone has a ball.',
+    'Dribble and protect your ball while trying to kick other players’ balls out of the grid. If your ball goes out, do a quick skill challenge (10 toe taps) and rejoin.', 'Shield with your body, keep the ball close, head up to find who is open.'),
+  D('shootlines', 'Pass, receive and shoot', 'Shooting', 15, 6, 14, 'A goal, a keeper, lots of balls, cones', 'Two lines of players 20 yards from goal, wide of the posts. A coach or a spare kid stands at the top of the box.',
+    'Player A passes to the top player, who lays it off; A shoots first time or with one touch. Alternate lines and rotate the keeper every few minutes. Count goals per team.', 'Hit the target first, strike through the middle of the ball with the laces, follow your shot for rebounds.'),
+  D('turnshoot', 'Dribble, turn and shoot', 'Shooting', 12, 6, 14, 'A goal, a keeper, cones, balls', 'Cones in a line 15 to 25 yards from goal, one ball per player in a line.',
+    'Each player dribbles to the cone, does a turn (inside hook, drag back or Cruyff), then dribbles at the goal and shoots. After a shot, collect a ball and go to the back of the other line.', 'Speed after the turn, set your feet before you shoot, pick a corner.'),
+  D('wide', 'Wide play and finish', 'Shooting', 15, 8, 14, 'A goal, a keeper, cones, balls', 'A wide area on each side of the pitch with a server, and attackers in the middle.',
+    'The wide player dribbles up the line and crosses or cuts the ball back. Two attackers run to the near and far post and finish. Swap sides every few turns.', 'Early cross or cut-back, attack the near post and the far post, the second attacker stays back for rebounds.'),
+  D('onev1', '1v1 in a channel', 'Defending', 12, 6, 14, 'Cones, 2 small goals, balls', 'A 15x10 yard channel with a small goal at each end. Attackers and defenders in lines at the sides.',
+    'Coach serves a ball to the attacker; the nearest defender comes out to stop it. Play 1v1 and score in the small goal. Defender gets a point for winning the ball and passing it to the coach.', 'Close down fast then slow down, stay low and side-on, make them go to the weaker foot, wait for a heavy touch.'),
+  D('twov1', '2v1 and 2v2 pressure and cover', 'Defending', 12, 6, 14, 'Cones, 2 small goals, balls', 'A 20x15 yard area with a small goal at each end.',
+    'Play 2v1, then 2v2. The first defender pressures; the second defender covers behind and talks. After a turn swap roles.', 'First defender delays, second defender covers and talks, stay goal-side, do not dive in.'),
+  D('3v3', '3v3 to small goals', 'Small-sided', 15, 6, 12, 'Cones, 4 small goals (or 2), bibs, balls', 'A 30x20 yard pitch. Two teams of three (swap in subs if you have more), no goalkeepers.',
+    'Play short games of 4 minutes, then rotate teams. Score only through a goal. Play on from kick-ins.', 'Spread out for a passing triangle, play forward when it is on, lots of touches for everyone.'),
+  D('endzones', '4v4 with end zones', 'Small-sided', 15, 8, 12, 'Cones, bibs, balls', 'A 35x25 yard pitch with a 5-yard end zone at each end. Four players per team.',
+    'A team scores by passing or dribbling the ball into the end zone to a teammate who is waiting there, or by stopping the ball on the line. Rotate teams and add a rule: everyone must touch the ball before scoring.', 'Look for the forward pass, support behind the ball, transition quickly when you lose it.'),
+  D('possession', 'Possession game 4v4 plus 1', 'Small-sided', 15, 9, 14, 'Cones, 3 colours of bibs, balls', 'A 30x30 yard square. Two teams of four plus one neutral player who plays with whoever has the ball.',
+    'Keep possession as a team of five against four. Count passes; a goal is 8 passes in a row. Change the neutral player every 3 minutes.', 'Find the free player, pass and move, change the point of attack.'),
+  D('gkhands', 'Goalkeeper handling and diving', 'Goalkeeping', 12, 2, 6, 'A goal or cones, 3 to 4 balls', 'Keepers in pairs or a keeper with a server. Everyone else can join for shooting.',
+    'Work through: catching rolled balls (W hands), catching at chest height, scooping low balls, collapsing dives to each side from a kneeling position, then standing dives. Finish with simple shots from 8 to 10 yards.', 'Move behind the ball, hands in a W shape, cover the ball with the body, get up quickly.'),
+  D('gkdist', 'Goalkeeper distribution', 'Goalkeeping', 10, 2, 8, 'Cones, balls', 'Make two target gates 15 and 25 yards in front of the goal.',
+    'Keeper practices rolling, throwing overarm and underarm, and goal kicks into the targets; add a defender who closes down after the pass.', 'Look first, quick restarts to a free player, wide players are the safest first pass.'),
+  D('scrim', 'Scrimmage 7v7', 'Game', 20, 10, 16, 'Bibs, goals, balls', 'Half or full pitch, normal 7v7 shape.',
+    'Free play with a few coaching stops. Rotate positions every five minutes so everyone tries different roles. Use it to practise the formation and the substitutions routine.', 'Keep your shape, talk, take quick restarts.'),
+  D('twotouch', 'Two-touch game', 'Game', 15, 8, 16, 'Bibs, goals, balls', 'A pitch with two goals and teams of four to seven.',
+    'A normal game but every player may use at most two touches. A team gets an extra point for a goal after five passes. Remove the limit for the last minutes.', 'Look before you receive, play first time when you can, move after you pass.'),
+  D('stretch', 'Stretch and team talk', 'Cool-down', 5, 1, 30, 'Water', 'Circle on the pitch.',
+    'Easy jog or walk, then hold each stretch for 15 seconds: calves, quads, hamstrings, groin. Drink water. Each player names one thing they did well; the coach finishes with one team point for next time.', 'Slow breathing, positive tone, send everyone home with a job for next training.'),
+  D('juggle', 'Juggling challenge', 'Cool-down', 8, 1, 20, 'A ball each', 'Everyone spreads out with a ball.',
+    'Count touches with feet, thighs and head. Players try to beat their personal best, then pairs compete. Finish with a team total.', 'Keep it low and relaxed, any improvement counts, drop and restart without fuss.'),
+];
+
+/* ============ state ============ */
+function blank() { return { drills: SEEDS.map(d => Object.assign({}, d)), removed: [], sessions: [], cur: '' }; }
+function load() {
+  try {
+    const r = JSON.parse(localStorage.getItem(KEY));
+    if (r && Array.isArray(r.drills) && Array.isArray(r.sessions)) { r.removed = r.removed || []; return r; }
+  } catch (e) {}
+  return blank();
+}
+let S = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const ui = { view: 'plan', open: {}, q: '', cat: '', confirm: '', edit: null, back: 'plan', run: null, added: 0 };
+const drillOf = id => S.drills.find(d => d.id === id);
+const cur = () => S.sessions.find(s => s.id === S.cur) || null;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const teamNames = () => { try { return (JSON.parse(localStorage.getItem(MAIN)).teams || []).map(t => t.name); } catch (e) { return []; } };
+const fmtDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return s; } };
+const clock = m => m + "'";
+const tagHtml = c => `<span class="tag" style="--c:${COL[c] || 'var(--line)'}">${esc(c)}</span>`;
+
+function newSession() {
+  const s = { id: uid(), name: 'Practice', date: today(), team: '', target: 75, items: [], created: Date.now() };
+  S.sessions.push(s); S.cur = s.id; return s;
+}
+function itemInfo(it) {                        // live drill if it still exists, else the copy saved with the item
+  const d = it.drillId ? drillOf(it.drillId) : null;
+  return { name: d ? d.name : it.name, cat: d ? d.cat : it.cat, setup: d ? d.setup : '', how: d ? d.how : '', points: d ? d.points : '', equip: d ? d.equip : '', players: d ? playersText(d) : '' };
+}
+const playersText = d => d.minP || d.maxP ? (d.minP && d.maxP ? d.minP + '–' + d.maxP : d.minP || d.maxP) + ' players' : '';
+const total = s => s.items.reduce((a, i) => a + (i.min || 0), 0);
+function addDrill(s, d) { s.items.push({ id: uid(), drillId: d.id, name: d.name, cat: d.cat, min: d.min || 10, note: '' }); }
+function addBreak(s) { s.items.push({ id: uid(), drillId: '', name: 'Water break', cat: 'Break', min: 3, note: '' }); }
+
+/* ============ text export ============ */
+function outline(s, full) {
+  const head = [s.name || 'Practice', s.date ? fmtDate(s.date) : '', s.team || '', total(s) + ' min'].filter(Boolean).join(' · ');
+  let t = 0; const out = [head, ''];
+  s.items.forEach(it => {
+    const i = itemInfo(it);
+    out.push(clock(t) + '  ' + i.name + ' (' + it.min + ' min)' + (i.cat && i.cat !== 'Break' ? ' [' + i.cat + ']' : ''));
+    if (it.note) out.push('     Note: ' + it.note);
+    if (full) {
+      if (i.equip) out.push('     Equipment: ' + i.equip);
+      if (i.setup) out.push('     Set up: ' + i.setup);
+      if (i.how) out.push('     How: ' + i.how);
+      if (i.points) out.push('     Coaching points: ' + i.points);
+      out.push('');
+    }
+    t += it.min;
+  });
+  return out.join('\n').trim();
+}
+function toast(m) {
+  const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; document.body.appendChild(e); setTimeout(() => e.remove(), 1800);
+}
+async function copyText(t, label) {
+  try { await navigator.clipboard.writeText(t); toast(label + ' copied'); return; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(label + ' copied'); } catch (e) { toast('Could not copy'); }
+  ta.remove();
+}
+function shareText(t) {
+  if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyText(t, 'Plan');
+}
+
+/* ============ suggest a session ============ */
+function suggest(s) {
+  const T = s.target, shape = [[['Warm-up'], .15], [['Passing', 'Dribbling'], .2], [['Shooting', 'Defending'], .2], [['Small-sided'], .2], [['Game'], .2], [['Cool-down'], .05]];
+  const used = new Set(), picks = [];
+  shape.forEach(([cats, share]) => {
+    const pool = S.drills.filter(d => cats.includes(d.cat) && !used.has(d.id));
+    if (!pool.length) return;
+    const d = pool[Math.floor(Math.random() * pool.length)]; used.add(d.id);
+    picks.push({ d, min: Math.max(5, Math.round(T * share / 5) * 5) });
+  });
+  if (!picks.length) return false;
+  const diff = T - picks.reduce((a, p) => a + p.min, 0);
+  const big = picks.reduce((a, p) => p.min > a.min ? p : a, picks[0]); big.min = Math.max(5, big.min + diff);
+  s.items = picks.map(p => ({ id: uid(), drillId: p.d.id, name: p.d.name, cat: p.d.cat, min: p.min, note: '' }));
+  return true;
+}
+
+/* ============ views ============ */
+function nav() {
+  const t = (v, l) => `<button class="btn${ui.view === v || (v === 'plan' && ui.view === 'pick') || (v === 'drills' && ui.view === 'edit') ? ' cur' : ''}" data-act="view" data-v="${v}">${l}</button>`;
+  return `<div class="top"><h1>Practice planner</h1><a class="btn sm ghost" href="./index.html">Back to games</a></div>
+  <div class="tabs">${t('plan', 'Plan')}${t('drills', 'Drills')}${t('sessions', 'Sessions')}</div>`;
+}
+function planView() {
+  const s = cur();
+  if (!s) return `<section class="card"><h2>Plan a session</h2><p class="empty">Build a practice from your drill library: pick drills, set the minutes for each, and run it with a timer on the field.</p>
+    <button class="btn primary big" data-act="newsession">Start a new session</button></section>`;
+  const tot = total(s), left = s.target - tot, pct = Math.min(100, Math.round(tot / s.target * 100));
+  const teams = teamNames(); if (s.team && !teams.includes(s.team)) teams.push(s.team);
+  let t = 0;
+  const rows = s.items.map((it, n) => {
+    const i = itemInfo(it), open = ui.open[it.id], start = t; t += it.min;
+    return `<div class="item"><div class="ln"><span class="t">${clock(start)}</span>
+      <button class="nm" data-act="toggle" data-id="${it.id}" aria-expanded="${!!open}">${esc(i.name)}<br>${i.cat === 'Break' ? '' : tagHtml(i.cat)}${it.note ? ` <span class="meta">${esc(it.note)}</span>` : ''}</button>
+      <div class="stepper s"><button class="btn" data-act="mins" data-id="${it.id}" data-d="-5" aria-label="5 minutes less">−</button><b data-act="minedit" data-id="${it.id}" role="button" tabindex="0" aria-label="Edit minutes">${it.min}</b><button class="btn" data-act="mins" data-id="${it.id}" data-d="5" aria-label="5 minutes more">+</button></div></div>
+      ${open ? `<div class="detail">${i.players || i.equip ? `<p class="meta">${esc([i.players, i.equip].filter(Boolean).join(' · '))}</p>` : ''}
+        ${i.setup ? `<div><b>Set up</b><p>${esc(i.setup)}</p></div>` : ''}${i.how ? `<div><b>How it works</b><p>${esc(i.how)}</p></div>` : ''}${i.points ? `<div><b>Coaching points</b><p>${esc(i.points)}</p></div>` : ''}
+        <div class="f"><label class="lbl" for="n-${it.id}">Your note</label><input type="text" id="n-${it.id}" data-f="note" data-id="${it.id}" value="${esc(it.note)}" placeholder="e.g. use the small goals"></div>
+        <div class="row"><button class="btn sm" data-act="up" data-id="${it.id}" ${n === 0 ? 'disabled' : ''}>Move up</button><button class="btn sm" data-act="down" data-id="${it.id}" ${n === s.items.length - 1 ? 'disabled' : ''}>Move down</button><button class="btn sm danger" data-act="rm" data-id="${it.id}">Remove</button></div></div>` : ''}</div>`;
+  }).join('');
+  return `<section class="card"><h2>Session</h2>
+    <div class="f"><label class="lbl" for="sName">Name</label><input type="text" id="sName" data-f="name" value="${esc(s.name)}" maxlength="40"></div>
+    <div class="field-row"><label for="sDate">Date</label><input type="date" id="sDate" data-f="date" value="${esc(s.date)}"></div>
+    <div class="field-row"><label for="sTeam">Team</label><select id="sTeam" data-f="team"><option value="">Not set</option>${teams.map(x => `<option${x === s.team ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    <div class="field-row"><label>Length</label><div class="stepper"><button class="btn" data-act="target" data-d="-5" aria-label="Shorter">−</button><b>${s.target} min</b><button class="btn" data-act="target" data-d="5" aria-label="Longer">+</button></div></div></section>
+  <section class="card"><h2>Plan</h2>
+    <div class="meter${left < 0 ? ' over' : ''}" role="img" aria-label="${tot} of ${s.target} minutes planned"><i style="width:${pct}%"></i></div>
+    <p class="hint ${left < 0 ? 'warn' : ''}">${tot} of ${s.target} min planned${left > 0 ? ' · ' + left + ' min left' : left < 0 ? ' · ' + -left + ' min over' : ' · full'}</p>
+    ${rows || '<p class="empty">Nothing yet. Add drills from your library, or let the app suggest a plan.</p>'}
+    <div class="row"><button class="btn primary" data-act="pick">Add a drill</button><button class="btn" data-act="addbreak">Add a water break</button></div>
+    <button class="btn ghost sm" data-act="suggest">${ui.confirm === 'suggest' ? 'Tap again to replace the plan' : 'Suggest a session'}</button>
+    ${s.items.length ? '' : '<p class="hint">A suggestion picks a warm-up, a technical drill, a small-sided game, a game and a cool-down to fill the length you set. You can change anything.</p>'}</section>
+  <section class="card"><h2>Use it</h2>
+    <button class="btn primary big" data-act="run" ${s.items.length ? '' : 'disabled'}>Run this session</button>
+    <div class="row"><button class="btn sm" data-act="copy" data-full="0" ${s.items.length ? '' : 'disabled'}>Copy outline</button><button class="btn sm" data-act="copy" data-full="1" ${s.items.length ? '' : 'disabled'}>Copy full plan</button><button class="btn sm" data-act="share" ${s.items.length ? '' : 'disabled'}>Share…</button></div>
+    <div class="row"><button class="btn sm ghost" data-act="dup">Duplicate</button><button class="btn sm ghost" data-act="newsession">New session</button></div></section>`;
+}
+function drillRow(d, withAdd) {
+  const open = ui.open[d.id], s = cur();
+  return `<div class="drill"><div class="ln"><button class="nm" data-act="toggle" data-id="${d.id}" aria-expanded="${!!open}">${esc(d.name)}<br>${tagHtml(d.cat)} <span class="meta">${d.min} min${playersText(d) ? ' · ' + playersText(d) : ''}</span></button>
+    ${withAdd ? `<button class="btn sm primary" data-act="add" data-id="${d.id}" aria-label="Add ${esc(d.name)} to the session">Add</button>` : ''}</div>
+    ${open ? `<div class="detail">${d.equip ? `<div><b>Equipment</b><p>${esc(d.equip)}</p></div>` : ''}${d.setup ? `<div><b>Set up</b><p>${esc(d.setup)}</p></div>` : ''}${d.how ? `<div><b>How it works</b><p>${esc(d.how)}</p></div>` : ''}${d.points ? `<div><b>Coaching points</b><p>${esc(d.points)}</p></div>` : ''}
+      ${withAdd ? '' : `<div class="row">${s ? `<button class="btn sm primary" data-act="add" data-id="${d.id}">Add to session</button>` : ''}<button class="btn sm" data-act="edit" data-id="${d.id}">Edit</button><button class="btn sm danger" data-act="deldrill" data-id="${d.id}">${ui.confirm === 'del' + d.id ? 'Tap again to delete' : 'Delete'}</button></div>`}</div>` : ''}</div>`;
+}
+function filtered() {
+  const q = ui.q.trim().toLowerCase();
+  return S.drills.filter(d => (!ui.cat || d.cat === ui.cat) && (!q || [d.name, d.cat, d.equip, d.how, d.setup, d.points].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || a.name.localeCompare(b.name));
+}
+function filterBar() {
+  return `<input type="text" id="search" data-f="search" placeholder="Search drills" value="${esc(ui.q)}" aria-label="Search drills" autocomplete="off">
+  <div class="chips"><button class="btn${ui.cat ? '' : ' cur'}" data-act="cat" data-c="">All</button>${CATS.map(c => `<button class="btn${ui.cat === c ? ' cur' : ''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div>`;
+}
+const listHtml = withAdd => { const l = filtered(); return l.length ? l.map(d => drillRow(d, withAdd)).join('') : '<p class="empty">No drills match.</p>'; };
+function drillsView() {
+  const gone = SEEDS.filter(d => !S.drills.some(x => x.id === d.id));
+  return `<section class="card"><h2>Drill library · ${S.drills.length}</h2>${filterBar()}<button class="btn primary" data-act="newdrill">New drill</button>
+    <div id="list">${listHtml(false)}</div></section>
+  <section class="card"><h2>Back up and restore</h2><p class="hint">Everything is stored on this phone only. Save a backup file to keep your drills and sessions safe, or to move them to another device.</p>
+    <div class="row"><button class="btn sm" data-act="export">Save a backup</button><label class="btn sm" for="imp" style="display:inline-flex;align-items:center">Restore from a backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+    ${gone.length ? `<button class="btn sm ghost" data-act="restoreseeds">Bring back ${gone.length} starter drill${gone.length > 1 ? 's' : ''} I deleted</button>` : ''}</section>`;
+}
+function pickView() {
+  const s = cur();
+  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Add drills to ${esc(s ? s.name : 'session')}</h2><button class="btn sm primary" data-act="view" data-v="plan">Done${ui.added ? ' (' + ui.added + ' added)' : ''}</button></div>
+    ${filterBar()}<div id="list">${listHtml(true)}</div></section>`;
+}
+function editView() {
+  const e = ui.edit; if (!e) return '';
+  const stp = (k, l, v, step) => `<div class="field-row"><label>${l}</label><div class="stepper s"><button class="btn" data-act="estep" data-k="${k}" data-d="${-step}" aria-label="Less">−</button><b>${v || '–'}</b><button class="btn" data-act="estep" data-k="${k}" data-d="${step}" aria-label="More">+</button></div></div>`;
+  const area = (k, l, v) => `<div class="f"><label class="lbl" for="e-${k}">${l}</label><textarea id="e-${k}" data-f="e" data-k="${k}">${esc(v)}</textarea></div>`;
+  return `<section class="card"><h2>${e.isNew ? 'New drill' : 'Edit drill'}</h2>
+    <div class="f"><label class="lbl" for="e-name">Name</label><input type="text" id="e-name" data-f="e" data-k="name" value="${esc(e.name)}" maxlength="60"></div>
+    <div class="field-row"><label for="e-cat">Type</label><select id="e-cat" data-f="e" data-k="cat">${CATS.map(c => `<option${c === e.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+    ${stp('min', 'Minutes', e.min, 5)}${stp('minP', 'Fewest players', e.minP, 1)}${stp('maxP', 'Most players', e.maxP, 1)}
+    <div class="f"><label class="lbl" for="e-equip">Equipment</label><input type="text" id="e-equip" data-f="e" data-k="equip" value="${esc(e.equip)}" placeholder="Cones, bibs, balls"></div>
+    ${area('setup', 'Set up', e.setup)}${area('how', 'How it works', e.how)}${area('points', 'Coaching points', e.points)}
+    <div class="row"><button class="btn primary" data-act="saveedit" ${e.name.trim() ? '' : 'disabled'}>Save drill</button><button class="btn ghost" data-act="canceledit">Cancel</button></div></section>`;
+}
+function sessionsView() {
+  const l = [...S.sessions].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created);
+  return `<section class="card"><h2>Saved sessions · ${l.length}</h2>${l.length ? l.map(s => `<div class="drill"><div class="ln"><div><b>${esc(s.name || 'Practice')}</b>${s.id === S.cur ? ' <span class="meta">(open)</span>' : ''}<br><span class="meta">${[s.date ? fmtDate(s.date) : '', s.team, s.items.length + ' drills', total(s) + ' min'].filter(Boolean).map(esc).join(' · ')}</span></div></div>
+    <div class="row"><button class="btn sm primary" data-act="open" data-id="${s.id}">Open</button><button class="btn sm" data-act="dupid" data-id="${s.id}">Duplicate</button><button class="btn sm danger" data-act="delsession" data-id="${s.id}">${ui.confirm === 'ds' + s.id ? 'Tap again to delete' : 'Delete'}</button></div></div>`).join('') : '<p class="empty">No sessions yet. Plan one and it is saved automatically.</p>'}
+    <button class="btn" data-act="newsession">New session</button></section>`;
+}
+
+/* ============ run mode ============ */
+let wl = null, ticker = null, actx = null;
+const audio = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} return actx; };
+function beep(n) {
+  const c = audio(); if (!c) return;
+  for (let k = 0; k < n; k++) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + k * .3; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .25); }
+}
+async function wake() { try { if (ui.run && !wl && navigator.wakeLock && !document.hidden) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} }
+function runStart() {
+  const s = cur(); if (!s || !s.items.length) return;
+  audio(); ui.run = { i: 0, started: Date.now(), left: s.items[0].min * 60000, endAt: Date.now() + s.items[0].min * 60000, running: true, done: false, total: 0 };
+  ui.view = 'run'; wake(); clearInterval(ticker); ticker = setInterval(runTick, 250);
+}
+function runGo(i, fire) {
+  const s = cur(), r = ui.run; if (!s || !r) return;
+  if (i >= s.items.length) { r.done = true; r.running = false; r.left = 0; beep(3); if (navigator.vibrate) navigator.vibrate([300, 150, 300]); return; }
+  r.i = Math.max(0, i); r.left = s.items[r.i].min * 60000; r.endAt = Date.now() + r.left;
+  if (fire) { beep(2); if (navigator.vibrate) navigator.vibrate([250, 100, 250]); }
+}
+function runTick() {
+  const r = ui.run, s = cur(); if (!r || !s) return;
+  if (r.running && !r.done) {
+    r.left = r.endAt - Date.now();
+    if (r.left <= 0) { runGo(r.i + 1, true); render(); return; }
+  }
+  runText();
+}
+const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function runText() {
+  const r = ui.run, s = cur(); if (!r || !s) return;
+  const a = $('#runClock'), b = $('#runBar'), c = $('#runElapsed');
+  if (a) a.textContent = mmss(r.left);
+  if (b && !r.done) b.style.width = Math.max(0, Math.min(100, 100 - r.left / (s.items[r.i].min * 60000) * 100)) + '%';
+  if (c) c.textContent = 'Session time ' + mmss(Math.max(0, Date.now() - r.started)) + ' of ' + total(s) + ' min planned';
+}
+function runStop() { clearInterval(ticker); ticker = null; ui.run = null; if (wl) { wl.release().catch(() => {}); wl = null; } ui.view = 'plan'; }
+function runView() {
+  const s = cur(), r = ui.run; if (!s || !r) return '';
+  if (r.done) return `<section class="card"><h2>Session complete</h2><p class="runclock" style="font-size:2.4rem">Nice work</p><p class="hint" style="text-align:center">${esc(s.name)} · ${total(s)} min planned</p><button class="btn primary big" data-act="runend">Back to the plan</button></section>`;
+  const it = s.items[r.i], i = itemInfo(it), nx = s.items[r.i + 1];
+  return `<section class="card"><h2>Drill ${r.i + 1} of ${s.items.length}${r.running ? '' : ' · paused'}</h2>
+    <div style="font-size:1.35rem;font-weight:800;text-align:center">${esc(i.name)}</div>
+    <div class="runclock" id="runClock" aria-live="off">${mmss(r.left)}</div>
+    <div class="meter"><i id="runBar" style="width:0%"></i></div>
+    <div class="row"><button class="btn big" style="flex:1" data-act="runpause">${r.running ? 'Pause' : 'Resume'}</button><button class="btn big" style="flex:1" data-act="runnext">Next drill</button></div>
+    <div class="row"><button class="btn sm" data-act="runplus" data-d="60000">+1 min</button><button class="btn sm" data-act="runplus" data-d="-60000">−1 min</button><button class="btn sm" data-act="runprev" ${r.i === 0 ? 'disabled' : ''}>Previous drill</button></div>
+    <div class="detail">${it.note ? `<div><b>Your note</b><p>${esc(it.note)}</p></div>` : ''}${i.equip ? `<div><b>Equipment</b><p>${esc(i.equip)}</p></div>` : ''}${i.setup ? `<div><b>Set up</b><p>${esc(i.setup)}</p></div>` : ''}${i.how ? `<div><b>How it works</b><p>${esc(i.how)}</p></div>` : ''}${i.points ? `<div><b>Coaching points</b><p>${esc(i.points)}</p></div>` : ''}</div>
+    <p class="hint">${nx ? 'Next: ' + esc(itemInfo(nx).name) + ' (' + nx.min + ' min)' : 'This is the last drill.'}</p><p class="hint" id="runElapsed"></p>
+    <button class="btn danger sm" data-act="runend">${ui.confirm === 'runend' ? 'Tap again to stop the session' : 'Stop session'}</button></section>`;
+}
+
+function render() {
+  const v = ui.view;
+  $('#app').innerHTML = v === 'run' ? runView() : nav() + (v === 'plan' ? planView() : v === 'pick' ? pickView() : v === 'drills' ? drillsView() : v === 'edit' ? editView() : sessionsView());
+  if (v === 'run') runText();
+}
+
+/* ============ actions ============ */
+function confirmTwice(k, done) {
+  if (ui.confirm === k) { ui.confirm = ''; done(); return true; }
+  ui.confirm = k; setTimeout(() => { if (ui.confirm === k) { ui.confirm = ''; render(); } }, 3500); return false;
+}
+function act(a, d) {
+  const s = cur(), it = s ? s.items.find(x => x.id === d.id) : null;
+  switch (a) {
+    case 'view': ui.view = d.v; ui.q = ''; ui.cat = ''; ui.added = 0; ui.edit = null; break;
+    case 'newsession': newSession(); ui.view = 'plan'; break;
+    case 'open': S.cur = d.id; ui.view = 'plan'; break;
+    case 'dup': case 'dupid': {
+      const src = a === 'dup' ? s : S.sessions.find(x => x.id === d.id); if (!src) break;
+      const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name = (src.name || 'Practice') + ' (copy)'; c.created = Date.now(); c.items.forEach(i => { i.id = uid(); });
+      S.sessions.push(c); S.cur = c.id; ui.view = 'plan'; toast('Duplicated'); break;
+    }
+    case 'delsession':
+      if (!confirmTwice('ds' + d.id, () => { S.sessions = S.sessions.filter(x => x.id !== d.id); if (S.cur === d.id) S.cur = ''; })) { save(); render(); return; }
+      break;
+    case 'target': if (s) s.target = Math.min(180, Math.max(15, s.target + +d.d)); break;
+    case 'mins': if (it) it.min = Math.min(90, Math.max(1, it.min + +d.d)); break;
+    case 'minedit': if (it) { const v = parseInt(prompt('Minutes for this drill', it.min), 10); if (v >= 1 && v <= 90) it.min = v; } break;
+    case 'toggle': ui.open[d.id] = !ui.open[d.id]; break;
+    case 'up': case 'down': if (s) { const n = s.items.findIndex(x => x.id === d.id), m = a === 'up' ? n - 1 : n + 1; if (n >= 0 && m >= 0 && m < s.items.length) [s.items[n], s.items[m]] = [s.items[m], s.items[n]]; } break;
+    case 'rm': if (s) s.items = s.items.filter(x => x.id !== d.id); break;
+    case 'pick': ui.view = 'pick'; ui.q = ''; ui.cat = ''; ui.added = 0; break;
+    case 'add': { const dr = drillOf(d.id); if (dr) { const ss = s || newSession(); addDrill(ss, dr); ui.added++; toast('Added ' + dr.name); if (ui.view === 'pick') { save(); render(); return; } } break; }
+    case 'addbreak': if (s) addBreak(s); break;
+    case 'suggest':
+      if (!s) break;
+      if (!s.items.length || ui.confirm === 'suggest') { ui.confirm = ''; if (!suggest(s)) toast('No drills in the library'); }
+      else { ui.confirm = 'suggest'; setTimeout(() => { if (ui.confirm === 'suggest') { ui.confirm = ''; render(); } }, 3500); }
+      break;
+    case 'copy': if (s) copyText(outline(s, d.full === '1'), d.full === '1' ? 'Full plan' : 'Outline'); return;
+    case 'share': if (s) shareText(outline(s, true)); return;
+    case 'cat': ui.cat = d.c; break;
+    case 'newdrill': ui.edit = { isNew: true, id: uid(), name: '', cat: ui.cat || 'Passing', min: 10, minP: 6, maxP: 12, equip: '', setup: '', how: '', points: '' }; ui.view = 'edit'; break;
+    case 'edit': { const dr = drillOf(d.id); if (dr) { ui.edit = Object.assign({ isNew: false }, dr); ui.view = 'edit'; } break; }
+    case 'estep': { const e = ui.edit, k = d.k, v = (e[k] || 0) + +d.d; e[k] = k === 'min' ? Math.min(90, Math.max(1, v)) : Math.max(0, Math.min(40, v)); break; }
+    case 'saveedit': {
+      const e = ui.edit; if (!e || !e.name.trim()) break;
+      const o = Object.assign({}, e); delete o.isNew; o.name = o.name.trim();
+      const n = S.drills.findIndex(x => x.id === o.id); if (n >= 0) S.drills[n] = Object.assign({}, S.drills[n], o); else S.drills.push(o);
+      S.removed = S.removed.filter(x => x !== o.id); ui.edit = null; ui.view = 'drills'; break;
+    }
+    case 'canceledit': ui.edit = null; ui.view = 'drills'; break;
+    case 'deldrill':
+      if (!confirmTwice('del' + d.id, () => { S.drills = S.drills.filter(x => x.id !== d.id); })) { save(); render(); return; }
+      break;
+    case 'restoreseeds': SEEDS.forEach(x => { if (!S.drills.some(y => y.id === x.id)) S.drills.push(Object.assign({}, x)); }); break;
+    case 'export': exportBackup(); return;
+    case 'run': runStart(); break;
+    case 'runpause': { const r = ui.run; if (r && !r.done) { if (r.running) { r.left = r.endAt - Date.now(); r.running = false; } else { r.endAt = Date.now() + r.left; r.running = true; } } break; }
+    case 'runnext': runGo(ui.run.i + 1, false); break;
+    case 'runprev': runGo(ui.run.i - 1, false); break;
+    case 'runplus': {
+      const r = ui.run; if (!r || r.done) break;
+      if (r.running) { r.endAt += +d.d; r.left = r.endAt - Date.now(); if (r.left < 1000) { r.endAt = Date.now() + 1000; r.left = 1000; } }
+      else r.left = Math.max(1000, r.left + +d.d);
+      break;
+    }
+    case 'runend':
+      if (ui.run && ui.run.done) { runStop(); break; }
+      if (!confirmTwice('runend', runStop)) { render(); return; }
+      break;
+  }
+  save(); render();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ app: 'sideline-practice', v: 1, drills: S.drills, sessions: S.sessions, removed: S.removed }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'practice-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('Backup saved');
+}
+function importBackup(text) {
+  let j; try { j = JSON.parse(text); } catch (e) { toast('That file is not a backup'); return; }
+  if (!j || j.app !== 'sideline-practice' || !Array.isArray(j.drills) || !Array.isArray(j.sessions)) { toast('That file is not a practice backup'); return; }
+  let nd = 0, ns = 0;
+  j.drills.forEach(d => { if (d && d.id && d.name && !S.drills.some(x => x.id === d.id)) { S.drills.push(d); nd++; } });
+  j.sessions.forEach(x => { if (x && x.id && Array.isArray(x.items) && !S.sessions.some(y => y.id === x.id)) { S.sessions.push(x); ns++; } });
+  save(); render(); toast('Added ' + nd + ' drills and ' + ns + ' sessions');
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'LABEL') return;
+  act(el.dataset.act, el.dataset);
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('b[data-act]')) { e.preventDefault(); act(e.target.dataset.act, e.target.dataset); } });
+document.addEventListener('input', e => {
+  const t = e.target, f = t.dataset && t.dataset.f; if (!f) return;
+  const s = cur();
+  if (f === 'search') { ui.q = t.value; const l = $('#list'); if (l) l.innerHTML = listHtml(ui.view === 'pick'); return; }
+  if (f === 'e' && ui.edit) { ui.edit[t.dataset.k] = t.value; const b = document.querySelector('[data-act=saveedit]'); if (b) b.disabled = !ui.edit.name.trim(); return; }
+  if (!s) return;
+  if (f === 'name') s.name = t.value; else if (f === 'date') s.date = t.value; else if (f === 'team') s.team = t.value;
+  else if (f === 'note') { const it = s.items.find(x => x.id === t.dataset.id); if (it) it.note = t.value; }
+  save();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'imp' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => importBackup(String(r.result)); r.readAsText(t.files[0]); t.value = ''; }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); if (ui.run) { runTick(); } } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (!S.cur && S.sessions.length) S.cur = S.sessions[S.sessions.length - 1].id;
+render();
+</script>
+</body>
+</html>

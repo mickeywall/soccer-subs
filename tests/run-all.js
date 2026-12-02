@@ -10,7 +10,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 }).listen(8123, () => {
   const relay = spawn(process.execPath, [path.join(__dirname, 'mock-ntfy.js')], { stdio: 'ignore' });
-  const all = ['teams', 'lineup', 'notify', 'enable', 'events', 'endbtn', 'arrows', 'redcard', 'endgame', 'voice', 'livetest', 'flow'];
+  const all = ['teams', 'practice', 'lineup', 'notify', 'enable', 'events', 'endbtn', 'arrows', 'redcard', 'endgame', 'voice', 'livetest', 'flow'];
   const names = process.argv.slice(2).length ? process.argv.slice(2) : all;
   let bad = 0;
   const run = n => new Promise(resolve => {

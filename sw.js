@@ -1,6 +1,6 @@
 /* Sideline Subs service worker: offline cache + notification button taps (from phone or Pixel Watch). */
-const CACHE = 'sideline-subs-v4';
-const ASSETS = ['./', './index.html', './share.js', './watch.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'sideline-subs-v5';
+const ASSETS = ['./', './index.html', './share.js', './watch.html', './practice.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

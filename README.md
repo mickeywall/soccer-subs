@@ -6,7 +6,7 @@ No server of its own and no account. Everything is saved on the phone, and after
 
 ## Put it on your phone
 
-The app is a handful of static files in this repo (`index.html`, `watch.html`, `share.js`, `sw.js`, the manifest and two icons). It is hosted with GitHub Pages: Settings → Pages → Deploy from branch → `main` / `(root)` → Save. After a minute or two the site is at `https://<your-username>.github.io/soccer-subs/`.
+The app is a handful of static files in this repo (`index.html`, `practice.html`, `watch.html`, `share.js`, `sw.js`, the manifest and two icons). It is hosted with GitHub Pages: Settings → Pages → Deploy from branch → `main` / `(root)` → Save. After a minute or two the site is at `https://<your-username>.github.io/soccer-subs/`.
 
 On the Pixel: open that address in Chrome, menu → **Install app** (or Add to Home screen). Open it once with signal so it caches. Then in the app, tap **Enable notifications**, and **Test alert**.
 
@@ -21,6 +21,16 @@ If you coach more than one team, or kids move between teams, tap **Set up teams*
 - The ✕ on a team's roster takes the kid off that team; they stay in the pool and on their other teams.
 - Minutes played, game results and tournament totals are kept per team, so a kid who played for the other team starts at zero here and a borrowed kid is not treated as already tired.
 - Everything is stored on the phone. If you clear the browser's data for the site you lose it.
+
+## Practice planner
+
+Open it from **Practice** at the top of the setup screen, or go to `practice.html`. It is a separate page, so it can never interfere with a game.
+
+- **Drills.** The library starts with 23 U10-friendly drills in nine types (warm-up, passing, dribbling, shooting, defending, small-sided, goalkeeping, game, cool-down), each with equipment, set up, how it works and coaching points. Search and filter them, edit any of them, delete the ones you do not like, or tap **New drill** to add your own. **Bring back starter drills** restores any you deleted.
+- **Plan a session.** Give it a name, date, team and length (default 75 minutes). Tap **Add a drill** and pick as many as you like, then set the minutes for each with − and + (tap the number to type one). Start times add up for you, and a bar shows how much of the length is used and warns when you are over. Tap a drill's name to see its details, add a note, move it up or down, or remove it. **Add a water break** puts a 3-minute break in. **Suggest a session** builds a plan to fit the length (warm-up, a technical drill, a small-sided game, a game, a cool-down) which you can then change.
+- **Run it.** **Run this session** shows the current drill, a big countdown and its set up and coaching points. It beeps, buzzes and moves to the next drill when time is up. Pause, **+1 min**, **−1 min**, **Next drill** and **Previous drill** are there for real life. It keeps the screen on while running.
+- **Share and keep.** **Copy outline**, **Copy full plan** or **Share…** send the plan as text (for example to an assistant coach). Sessions are saved automatically under **Sessions**, where you can open, duplicate or delete them.
+- **Back up.** Everything is stored on the phone only. **Save a backup** under Drills writes a file with your drills and sessions, and **Restore from a backup** adds them back (nothing is overwritten).
 
 ## Game day
 

@@ -927,7 +927,7 @@ function setupView() {
     : pool.length === 1 ? nm(pool[0]) + ' stays in goal all game.'
     : nm(pool[0]) + ' starts in goal' + at.map((w, i) => ', then ' + nm(pool[i + 1]) + ' at ' + wlabel(w)).join('') + '.';
   return `
-  <div class="top"><h1>Sideline Subs</h1><span class="hint">${n} here · ${bench} on bench</span></div>
+  <div class="top"><h1>Sideline Subs</h1><span class="hint">${n} here · ${bench} on bench</span><a class="btn sm ghost" href="./practice.html" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center">Practice</a></div>
 
   ${teamCard()}
 
