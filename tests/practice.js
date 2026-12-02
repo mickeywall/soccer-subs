@@ -75,11 +75,54 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { fails
   await page.click('[data-act=estep][data-k=min][data-d="5"]');
   await page.click('[data-act=saveedit]');
   ok(await page.evaluate(() => S.drills.some(d => d.name === 'Cone chaos' && d.min === 15 && d.how === 'Everyone dribbles.')), 'custom drill saved');
+  // ---- diagrams ----
+  ok(await page.evaluate(() => SEEDS.every(d => diaOf(d) && diaOf(d).items.length > 3)), 'every starter drill has a diagram');
+  ok(await page.evaluate(() => SEEDS.every(d => diaOf(d).items.every(i => ['p','c','g','b','goal','z','t','pitch','a'].includes(i.k) && (i.k !== 'a' || i.pts.length >= 2)))), 'diagram items are all valid');
+  ok(await page.evaluate(() => SEEDS.every(d => diaOf(d).items.every(i => (i.x === undefined || (i.x >= 0 && i.x <= 100 && i.y >= 0 && i.y <= 70)) && (i.pts || []).every(q => q[0] >= 0 && q[0] <= 100 && q[1] >= 0 && q[1] <= 70)))), 'everything is drawn inside the pitch');
+  await page.fill('#search', 'rondo'); await page.click('#list [data-act=toggle]');
+  ok(await page.locator('#list svg.dsvg').count() === 1 && await page.locator('#list .legend .lg').count() >= 2, 'library detail shows the diagram with a legend');
+  await page.fill('#search', '');
+  await page.click('[data-act=view][data-v=plan]');
+  await page.evaluate(() => { const s = cur(); s.items = []; addDrill(s, drillOf('seed-gkhands')); save(); render(); });
+  await page.click('.item [data-act=toggle]');
+  ok(await page.locator('.item svg.dsvg').count() === 1, 'plan item detail shows the diagram');
+  await page.click('[data-act=view][data-v=drills]');
+  // custom diagram editor
+  await page.click('[data-act=newdrill]');
+  await page.fill('#e-name', 'My drill');
+  const svg = page.locator('svg[data-dia]'); const box = await svg.boundingBox();
+  const tap = (x, y) => svg.click({ position: { x: x / 100 * box.width, y: y / 70 * box.height } });
+  await tap(30, 30);                                   // blue player (default tool)
+  await page.click('[data-act=tool][data-t=pb]'); await tap(60, 30);
+  await page.click('[data-act=tool][data-t=ball]'); await tap(33, 32);
+  await page.click('[data-act=tool][data-t=cone]'); await tap(50, 50);
+  await page.click('[data-act=tool][data-t=goal]'); await tap(50, 6);
+  await page.click('[data-act=tool][data-t=pass]'); await tap(30, 30); await ok(await page.evaluate(() => !!ui.pend), 'first tap of an arrow waits for the end'); await tap(60, 30);
+  await page.click('[data-act=tool][data-t=shot]'); await tap(60, 30); await tap(50, 2);
+  const e = await page.evaluate(() => ui.edit.dia.items.map(i => i.k + (i.s ? ':' + i.s + ':' + i.n : '') + (i.dir ? ':' + i.dir : '')));
+  ok(e.join() === 'p,p,b,c,goal:u,a:pass:1,a:shot:2', 'editor placed player, player, ball, cone, goal on the top edge, and two numbered arrows: ' + e.join());
+  await page.click('[data-act=diaundo]');
+  ok(await page.evaluate(() => ui.edit.dia.items.length) === 6, 'undo removes the last item');
+  await page.click('[data-act=tool][data-t=erase]'); await tap(50, 50);
+  ok(await page.evaluate(() => !ui.edit.dia.items.some(i => i.k === 'c')), 'erase removes the cone you tap');
+  await page.click('[data-act=tool][data-t=label]'); await tap(30, 30);
+  ok(await page.evaluate(() => ui.edit.dia.items[0].n) === '20', 'label a player (prompt answered 20)');
+  await page.fill('#e-cap', 'Blue passes to red');
+  await page.click('[data-act=saveedit]');
+  ok(await page.evaluate(() => { const d = S.drills.find(x => x.name === 'My drill'); return d.dia.items.length === 5 && d.dia.cap === 'Blue passes to red'; }), 'custom diagram is saved with the drill');
+  await page.fill('#search', 'My drill'); await page.click('#list [data-act=toggle]');
+  ok(await page.locator('#list svg.dsvg').count() === 1, 'custom diagram is shown in the library');
+  // editing a starter drill starts from its diagram; clearing hides it
+  await page.fill('#search', 'juggling'); await page.click('#list [data-act=toggle]'); await page.click('#list [data-act=edit]');
+  ok(await page.evaluate(() => ui.edit.dia.items.length) > 3, 'editing a starter drill starts from its built-in diagram');
+  await page.click('[data-act=diaclear]'); await page.click('[data-act=diaclear]'); await page.click('[data-act=saveedit]');
+  ok(await page.evaluate(() => diaOf(drillOf('seed-juggle'))) === null, 'a cleared diagram is no longer shown');
+  await page.fill('#search', '');
   // edit starter + delete + restore
   await page.fill('#search', 'chaos'); 
   await page.click('#list [data-act=toggle]'); await page.click('#list [data-act=deldrill]'); await page.click('#list [data-act=deldrill]');
   ok(await page.evaluate(() => !S.drills.some(d => d.name === 'Cone chaos')), 'drill deleted after two taps');
-  await page.fill('#search', 'juggling'); await page.click('#list [data-act=toggle]'); await page.click('#list [data-act=deldrill]'); await page.click('#list [data-act=deldrill]');
+  await page.fill('#search', 'stretch'); await page.click('#list [data-act=toggle]'); await page.click('#list [data-act=deldrill]'); await page.click('#list [data-act=deldrill]');
   const n1 = await page.evaluate(() => S.drills.length);
   await page.fill('#search', ''); await page.click('[data-act=restoreseeds]');
   ok(await page.evaluate(() => S.drills.length) === n1 + 1, 'deleted starter drill can be brought back');
