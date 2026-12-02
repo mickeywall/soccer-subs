@@ -87,6 +87,7 @@ textarea{min-height:84px;resize:vertical}
 .runclock{font-size:4.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
 .dia{display:flex;flex-direction:column;gap:6px}
 .dsvg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.dctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lg{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--ink-2)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:650;z-index:9;max-width:90vw}
@@ -172,10 +173,10 @@ const SEEDDIA = {
   'seed-sharks': DIA('Blue minnows dribble across; red sharks try to win a ball and kick it out. A minnow who loses the ball becomes a shark.',
     Zo(10, 12, 80, 46, '25 × 15 yards'), Zo(10, 12, 10, 46, 'Safe', 'rgba(255,224,138,.2)'), Zo(80, 12, 10, 46, 'Safe', 'rgba(255,224,138,.2)'),
     PB(13, 22, 'a'), PB(13, 35, 'a'), PB(13, 48, 'a'), DR([[18, 24], [50, 17], [84, 24]], 1), DR([[18, 37], [84, 37]], 1), DR([[18, 50], [50, 55], [84, 48]], 1),
-    Pl(46, 30, 'b', 'S'), Pl(58, 44, 'b', 'S'), MV([[46, 30], [37, 34]], 2), MV([[58, 44], [50, 40]], 2)),
+    Pl(46, 30, 'b', 'S'), Pl(58, 44, 'b', 'S'), MV([[46, 30], [37, 34]], 1), MV([[58, 44], [50, 40]], 1)),
   'seed-pairs': DIA('Pairs pass back and forth about 8 yards apart: two touches, then one touch, then moving between passes.',
     [18, 35, 52].map(y => [Pl(30, y, 'a'), Pl(70, y, 'a'), Ba(33.8, y + 2)]), Tx(50, 11, '8 yards apart'),
-    PS([[34, 16.5], [66, 16.5]], 1), PS([[66, 19.5], [34, 19.5]], 2), PS([[34, 33.5], [66, 33.5]]), PS([[66, 36.5], [34, 36.5]]), PS([[34, 50.5], [66, 50.5]]), PS([[66, 53.5], [34, 53.5]])),
+    PS([[34, 16.5], [66, 16.5]], 1), PS([[66, 19.5], [34, 19.5]], 2), PS([[34, 33.5], [66, 33.5]], 1), PS([[66, 36.5], [34, 36.5]], 2), PS([[34, 50.5], [66, 50.5]], 1), PS([[66, 53.5], [34, 53.5]], 2)),
   'seed-gates': DIA('Pairs pass through a gate to each other, then find a new gate. Count the gates in two minutes.',
     Zo(14, 6, 72, 58, '30 × 30 yards'), Ga(50, 35, 0), Ga(24, 35, 0), Ga(76, 35, 0), Ga(37, 22, 90), Ga(63, 48, 90),
     Pl(50, 15, 'a'), Pl(50, 56, 'a'), Ba(53.8, 17), PS([[48.5, 19], [48.5, 52]], 1), PS([[51.5, 52], [51.5, 19]], 2),
@@ -187,7 +188,7 @@ const SEEDDIA = {
   'seed-diamond': DIA('Pass across the diamond and follow your pass to that line. A second ball makes it busier.',
     Co(50, 12), Co(78, 35), Co(50, 58), Co(22, 35),
     Pl(45, 6, 'a'), Pl(55, 6, 'a'), Pl(45, 64, 'a'), Pl(55, 64, 'a'), Pl(12, 30, 'a'), Pl(12, 40, 'a'), Pl(88, 30, 'a'), Pl(88, 40, 'a'), Ba(48, 9),
-    PS([[49, 10], [49, 56]], 1), MV([[43, 10], [43, 56]], 2), PS([[16, 35], [84, 35]], 3)),
+    PS([[49, 10], [49, 56]], 1), MV([[43, 10], [43, 56]], 1), PS([[16, 35], [84, 35]], 2)),
   'seed-redlight': DIA('Coach calls the lights: green dribble, yellow tiny touches, red stop the ball under your sole.',
     Zo(20, 12, 60, 50, '20 × 20 yards'), Co(20, 12), Co(80, 12), Co(20, 62), Co(80, 62), Pl(50, 6, 'n', 'C'),
     PB(32, 26, 'a'), PB(60, 24, 'a'), PB(46, 38, 'a'), PB(68, 42, 'a'), PB(34, 48, 'a'), PB(56, 54, 'a'),
@@ -200,7 +201,7 @@ const SEEDDIA = {
     MV([[34, 24], [43, 33]], 1), MV([[64, 46], [52, 40]], 1), MV([[32, 46], [42, 38]], 1), Pl(88, 28, 'a'), Ba(84, 34), Tx(88, 21, '10 toe taps')),
   'seed-shootlines': DIA('Pass to the coach at the top, get it back and shoot first time. Keepers rotate.',
     Gl(50, 6, 16, 'u'), Pl(50, 11, 'k', 'GK'), Pl(48, 36, 'n', 'C'), Pl(26, 56, 'a'), Pl(26, 63, 'a'), Pl(74, 56, 'a'), Pl(74, 63, 'a'), Ba(30, 58), Ba(70, 58),
-    PS([[28, 54], [46, 38]], 1), PS([[46, 38], [36, 47]], 2), SH([[36, 47], [45, 10]], 3)),
+    PS([[28, 54], [46, 38]], 1), MV([[26, 56], [36, 48]], 1), PS([[46, 38], [36, 47]], 2), SH([[36, 47], [45, 10]], 3)),
   'seed-turnshoot': DIA('Dribble to the cone, turn, then drive at goal and shoot. Players in the other line go next.',
     Gl(50, 6, 16, 'u'), Pl(50, 11, 'k', 'GK'), Co(30, 40), Co(70, 40), Pl(30, 60, 'a'), Pl(30, 66, 'a'), Pl(70, 60, 'a'), Pl(70, 66, 'a'), Ba(33.8, 62),
     DR([[30, 58], [30, 43]], 1), DR([[30, 41], [23, 37], [27, 31], [38, 28]], 2), SH([[38, 28], [46, 10]], 3)),
@@ -212,7 +213,7 @@ const SEEDDIA = {
     PS([[50, 14], [34, 32]], 1), DR([[32, 35], [56, 31]], 2), MV([[66, 35], [52, 36]], 2)),
   'seed-twov1': DIA('The first defender presses, the second covers behind and talks. The attackers pass to beat them.',
     Zo(15, 18, 70, 34, '20 × 15 yards'), Gl(15, 35, 10, 'l'), Gl(85, 35, 10, 'r'), Pl(30, 30, 'a'), Pl(34, 42, 'a'), Ba(33.8, 32), Pl(56, 32, 'b', '1'), Pl(68, 42, 'b', '2'),
-    DR([[30, 30], [44, 29]], 1), MV([[56, 32], [50, 31]], 2), MV([[68, 42], [60, 38]], 2), PS([[44, 31], [46, 41]], 3)),
+    DR([[30, 30], [44, 29]], 1), MV([[56, 32], [50, 31]], 1), MV([[68, 42], [60, 38]], 1), PS([[44, 31], [46, 41]], 2)),
   'seed-3v3': DIA('Short games of 3 v 3 to the small goals. No keepers, plenty of touches.',
     Zo(14, 12, 72, 46, '30 × 20 yards'), Gl(14, 26, 7, 'l'), Gl(14, 44, 7, 'l'), Gl(86, 26, 7, 'r'), Gl(86, 44, 7, 'r'),
     Pl(36, 24, 'a'), Pl(30, 36, 'a'), Pl(40, 46, 'a'), Ba(34, 38), Pl(60, 26, 'b'), Pl(66, 38, 'b'), Pl(58, 46, 'b'),
@@ -227,13 +228,14 @@ const SEEDDIA = {
     PS([[32, 14], [68, 16]], 1), PS([[71, 20], [70, 52]], 2), PS([[66, 56], [34, 54]], 3)),
   'seed-gkhands': DIA('The keeper works through catches and dives as servers feed balls from different angles.',
     Gl(50, 6, 18, 'u'), Pl(50, 11, 'k', 'GK'), Pl(50, 46, 'n', 'S'), Pl(26, 44, 'n', 'S'), Pl(74, 44, 'n', 'S'), Ba(53.8, 48), Ba(29.8, 46), Ba(77.8, 46),
-    PS([[50, 43], [50, 15]], 1), SH([[27, 41], [42, 11]], 2), SH([[73, 41], [58, 11]], 3), MV([[50, 12], [41, 13]], 2), MV([[50, 12], [59, 13]], 3)),
+    PS([[50, 43], [50, 15]], 1), SH([[27, 41], [42, 11]], 2), SH([[73, 41], [58, 11]], 3), MV([[50, 12], [41, 13], [50, 11]], 2), MV([[50, 12], [59, 13], [50, 11]], 3)),
   'seed-gkdist': DIA('The keeper plays the ball into the target gates, 15 and 25 yards out. A defender closes down after the pass.',
     Gl(50, 6, 18, 'u'), Pl(50, 11, 'k', 'GK'), Ga(34, 32, 0), Ga(66, 48, 0), Tx(34, 40, '15 yards'), Tx(66, 56, '25 yards'), Pl(60, 30, 'b', 'D'), Ba(53, 13),
     PS([[48, 14], [35, 29]], 1), PS([[52, 14], [65, 45]], 2), MV([[60, 30], [46, 31]], 2)),
   'seed-scrim': DIA('A normal 7 v 7 game in a 2-3-1 shape. Rotate positions every five minutes.',
     PITCH, Pl(10, 35, 'k', 'GK'), Pl(24, 22, 'a'), Pl(24, 48, 'a'), Pl(36, 16, 'a'), Pl(36, 35, 'a'), Pl(36, 54, 'a'), Pl(46, 35, 'a'),
-    Pl(90, 35, 'k', 'GK'), Pl(76, 22, 'b'), Pl(76, 48, 'b'), Pl(64, 16, 'b'), Pl(64, 35, 'b'), Pl(64, 54, 'b'), Pl(54, 35, 'b'), Ba(50, 35)),
+    Pl(90, 35, 'k', 'GK'), Pl(76, 22, 'b'), Pl(76, 48, 'b'), Pl(64, 16, 'b'), Pl(64, 35, 'b'), Pl(64, 54, 'b'), Pl(54, 35, 'b'), Ba(39, 37),
+    PS([[36, 35], [45, 35]], 1), MV([[36, 16], [50, 14]], 1), PS([[46, 35], [51, 16]], 2), MV([[46, 35], [54, 28]], 2), MV([[64, 16], [58, 24]], 2)),
   'seed-twotouch': DIA('A normal game, but every player may touch the ball at most twice.',
     PITCH, Pl(30, 24, 'a'), Pl(30, 46, 'a'), Pl(44, 35, 'a'), Pl(52, 20, 'a'), Pl(70, 24, 'b'), Pl(70, 46, 'b'), Pl(60, 40, 'b'), Pl(56, 52, 'b'), Ba(46, 37),
     PS([[44, 33], [51, 23]], 1), PS([[52, 22], [32, 25]], 2), Tx(50, 66, 'Two touches maximum')),
@@ -277,19 +279,21 @@ function goalSvg(g) {
 function diaSvg(dia, o) {
   o = o || {}; const it = dia.items || [], W = 100, H = 70;
   const lbl = (x, y, s, sz, col) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz || 3}" font-weight="700" fill="${col || '#fff'}" stroke="rgba(0,40,10,.55)" stroke-width=".7" paint-order="stroke">${esc(s)}</text>`;
+  const each = (k, fn) => { let r = ''; it.forEach((x, n) => { if (x.k === k) r += fn(x, n); }); return r; };
+  const cone = (x, y) => `<polygon points="${x},${y - 1.9} ${x - 1.6},${y + 1.3} ${x + 1.6},${y + 1.3}" fill="#ff9f1c" stroke="#fff" stroke-width=".25"/>`;
   let s = `<svg viewBox="0 0 ${W} ${H}" class="dsvg" role="img" aria-label="${esc(o.label || 'Drill diagram')}"${o.edit ? ' data-dia="1" style="touch-action:manipulation"' : ''}><rect width="100" height="70" fill="#2f8f55"/>`;
   for (let i = 0; i < 10; i += 2) s += `<rect x="${i * 10}" width="10" height="70" fill="#2b8650"/>`;
   if (o.edit) for (let v = 10; v < 100; v += 10) s += `<line x1="${v}" y1="0" x2="${v}" y2="70" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/>` + (v < 70 ? `<line x1="0" y1="${v}" x2="100" y2="${v}" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/>` : '');
-  it.filter(i => i.k === 'pitch').forEach(() => { s += `<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6"><rect x="4" y="4" width="92" height="62"/><line x1="50" y1="4" x2="50" y2="66"/><circle cx="50" cy="35" r="8"/><rect x="4" y="22" width="12" height="26"/><rect x="84" y="22" width="12" height="26"/></g>${goalSvg({ x: 4, y: 35, w: 10, dir: 'l' })}${goalSvg({ x: 96, y: 35, w: 10, dir: 'r' })}`; });
-  it.filter(i => i.k === 'z').forEach(z => { s += `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${z.f || 'rgba(255,255,255,.07)'}" stroke="rgba(255,255,255,.8)" stroke-width=".5" stroke-dasharray="2 1.5"/>` + (z.l ? lbl(z.x + z.w / 2, z.y + 3.6, z.l, 2.8) : ''); });
-  it.filter(i => i.k === 'goal').forEach(g => { s += goalSvg(g); });
-  it.filter(i => i.k === 'a').forEach(a => { s += arrowSvg(a); });
-  it.filter(i => i.k === 'c').forEach(c => { s += `<polygon points="${c.x},${c.y - 1.9} ${c.x - 1.6},${c.y + 1.3} ${c.x + 1.6},${c.y + 1.3}" fill="#ff9f1c" stroke="#fff" stroke-width=".25"/>`; });
-  it.filter(i => i.k === 'g').forEach(g => { const dx = g.a === 90 ? 0 : 3.5, dy = g.a === 90 ? 3.5 : 0; [-1, 1].forEach(m => { const x = g.x + m * dx, y = g.y + m * dy; s += `<polygon points="${x},${y - 1.9} ${x - 1.6},${y + 1.3} ${x + 1.6},${y + 1.3}" fill="#ff9f1c" stroke="#fff" stroke-width=".25"/>`; }); });
-  it.filter(i => i.k === 'b').forEach(b => { s += `<circle cx="${b.x}" cy="${b.y}" r="1.35" fill="#fff" stroke="#13200f" stroke-width=".4"/>`; });
-  it.filter(i => i.k === 'p').forEach(p => { s += `<circle cx="${p.x}" cy="${p.y}" r="3.1" fill="${TEAMCOL[p.t] || TEAMCOL.a}" stroke="#fff" stroke-width=".5"/>` + (p.n ? `<text x="${p.x}" y="${+(p.y + 1.1).toFixed(2)}" text-anchor="middle" font-size="${String(p.n).length > 1 ? 2.6 : 3.1}" font-weight="800" fill="${p.t === 'n' ? '#222' : '#fff'}">${esc(p.n)}</text>` : ''); });
-  it.filter(i => i.k === 't').forEach(t => { s += lbl(t.x, t.y, t.s, 3); });
-  it.filter(i => i.k === 'a').forEach(a => { s += badgeSvg(a); });
+  s += each('pitch', () => `<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6"><rect x="4" y="4" width="92" height="62"/><line x1="50" y1="4" x2="50" y2="66"/><circle cx="50" cy="35" r="8"/><rect x="4" y="22" width="12" height="26"/><rect x="84" y="22" width="12" height="26"/></g>${goalSvg({ x: 4, y: 35, w: 10, dir: 'l' })}${goalSvg({ x: 96, y: 35, w: 10, dir: 'r' })}`);
+  s += each('z', z => `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${z.f || 'rgba(255,255,255,.07)'}" stroke="rgba(255,255,255,.8)" stroke-width=".5" stroke-dasharray="2 1.5"/>` + (z.l ? lbl(z.x + z.w / 2, z.y + 3.6, z.l, 2.8) : ''));
+  s += each('goal', g => goalSvg(g));
+  s += each('a', (a, n) => `<g data-a="${n}">${arrowSvg(a)}</g>`);
+  s += each('c', c => cone(c.x, c.y));
+  s += each('g', g => { const dx = g.a === 90 ? 0 : 3.5, dy = g.a === 90 ? 3.5 : 0; return cone(g.x - dx, g.y - dy) + cone(g.x + dx, g.y + dy); });
+  s += each('b', (b, n) => `<g data-e="${n}"><circle cx="${b.x}" cy="${b.y}" r="1.35" fill="#fff" stroke="#13200f" stroke-width=".4"/></g>`);
+  s += each('p', (p, n) => `<g data-e="${n}"><circle cx="${p.x}" cy="${p.y}" r="3.1" fill="${TEAMCOL[p.t] || TEAMCOL.a}" stroke="#fff" stroke-width=".5"/>` + (p.n ? `<text x="${p.x}" y="${+(p.y + 1.1).toFixed(2)}" text-anchor="middle" font-size="${String(p.n).length > 1 ? 2.6 : 3.1}" font-weight="800" fill="${p.t === 'n' ? '#222' : '#fff'}">${esc(p.n)}</text>` : '') + '</g>');
+  s += each('t', t => lbl(t.x, t.y, t.s, 3));
+  s += each('a', (a, n) => `<g data-a="${n}">${badgeSvg(a)}</g>`);
   if (o.pend) s += `<circle cx="${o.pend[0]}" cy="${o.pend[1]}" r="2" fill="none" stroke="#fff" stroke-width=".6"/><circle cx="${o.pend[0]}" cy="${o.pend[1]}" r=".6" fill="#fff"/>`;
   return s + '</svg>';
 }
@@ -299,9 +303,90 @@ function legendHtml(dia) {
   const nums = (dia.items || []).some(i => i.k === 'a' && i.n !== undefined && i.n !== null && i.n !== '');
   return `<div class="legend">${['pass', 'move', 'dribble', 'shot'].filter(k => used.includes(k)).map(mini).join('')}${nums ? '<span class="lg"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#fff" stroke="#13200f" stroke-width=".6"/><text x="7" y="10" text-anchor="middle" font-size="8" font-weight="800" fill="#13200f">1</text></svg>Order</span>' : ''}</div>`;
 }
+function animCtl(dia) {
+  return diaTimeline(dia) ? `<div class="dctl"><button class="btn sm primary" data-act="diaplay">▶ Play</button><button class="btn sm ghost" data-act="diaslow" aria-pressed="${!!ANIM.slow}">${ANIM.slow ? 'Slow: on' : 'Slow'}</button><span class="meta dstep" aria-live="polite"></span></div>` : '';
+}
 function diaBlock(d, label) {
   const dia = d && diaOf(d); if (!dia) return '';
-  return `<div class="dia">${diaSvg(dia, { label: 'Diagram: ' + (label || d.name) })}${legendHtml(dia)}${dia.cap ? `<p class="meta">${esc(dia.cap)}</p>` : ''}</div>`;
+  return `<div class="dia" data-dk="${esc(d.id)}">${diaSvg(dia, { label: 'Diagram: ' + (label || d.name) })}${animCtl(dia)}${legendHtml(dia)}${dia.cap ? `<p class="meta">${esc(dia.cap)}</p>` : ''}</div>`;
+}
+
+/* ---- animation: players and balls follow the arrows, step by step ---- */
+const SPEED = { move: 15, dribble: 12, pass: 42, shot: 60 };       // pitch units per second
+const hasNum = a => a.n !== undefined && a.n !== null && a.n !== '';
+const pathLen = pts => pts.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
+function pointAt(pts, f) {
+  const L = pathLen(pts); let d = L * Math.max(0, Math.min(1, f));
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (d <= l || i === pts.length - 1) { const u = l ? Math.min(1, d / l) : 1; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; } d -= l; }
+  return pts[pts.length - 1];
+}
+function diaTimeline(dia) {
+  const items = dia.items || [];
+  const ents = []; items.forEach((it, i) => { if (it.k === 'p' || it.k === 'b') ents.push({ id: i, k: it.k, x: it.x, y: it.y, segs: [] }); });
+  const arrows = []; items.forEach((it, i) => { if (it.k === 'a' && it.pts && it.pts.length > 1) arrows.push({ it, i }); });
+  if (!arrows.length) return null;
+  const nums = [...new Set(arrows.filter(a => hasNum(a.it)).map(a => +a.it.n))].sort((a, b) => a - b);
+  const groups = (nums.length ? nums.map((n, gi) => arrows.filter(a => hasNum(a.it) ? +a.it.n === n : gi === 0)) : [arrows]);
+  let tmpN = 0, T = 0; const tl = { ents, groups: [], total: 0 };
+  groups.forEach((g, gi) => {
+    const used = new Set(), t0 = T; let dur = 0;
+    const near = (kind, p, r) => { let best = null, bd = r; ents.forEach(e => { if (e.k !== kind || used.has(e) || e.tmp) return; const d = Math.hypot(e.x - p[0], e.y - p[1]); if (d < bd) { bd = d; best = e; } }); return best; };
+    const add = (e, a, d, ease) => { e.segs.push({ t0, t1: t0 + d, pts: a.it.pts, ease, dx: a.it.pts[a.it.pts.length - 1][0] - a.it.pts[0][0], dy: a.it.pts[a.it.pts.length - 1][1] - a.it.pts[0][1], tmp: !!e.tmp }); used.add(e); };
+    const moved = [];
+    g.forEach(a => {
+      const st = a.it.s, d = Math.max(.8, pathLen(a.it.pts) / (SPEED[st] || 30)); dur = Math.max(dur, d);
+      if (st === 'move' || st === 'dribble') {
+        const pl = near('p', a.it.pts[0], 8); if (pl) { add(pl, a, d, 'lin'); moved.push([pl, a]); if (st === 'dribble') { const bl = near('b', [pl.x, pl.y], 8); if (bl) { add(bl, a, d, 'lin'); moved.push([bl, a]); } } }
+      } else {
+        let bl = near('b', a.it.pts[0], 9);
+        if (!bl) { bl = { id: 't' + (tmpN++), k: 'b', x: a.it.pts[0][0], y: a.it.pts[0][1], segs: [], tmp: true, live: true }; ents.push(bl); }
+        add(bl, a, d, 'out'); moved.push([bl, a]);
+      }
+    });
+    dur = Math.max(.8, dur); T = t0 + dur;
+    moved.forEach(([e, a]) => { const L = a.it.pts[a.it.pts.length - 1], F = a.it.pts[0]; e.x += L[0] - F[0]; e.y += L[1] - F[1]; });
+    // step text
+    const kinds = [...new Set(g.map(a => ANAME[a.it.s]))];
+    tl.groups.push({ t0, t1: t0 + dur, arrows: g.map(a => a.i), label: (nums.length ? 'Step ' + (gi + 1) + ' of ' + groups.length + ' · ' : 'Everyone together · ') + kinds.join(' and ') });
+    T += .6;
+  });
+  tl.total = T; return tl;
+}
+const ANIM = { raf: 0, root: null, tl: null, base: 0, slow: false, paused: false, pausedAt: 0 };
+function diaFor(key) { if (key === '__edit') return ui.edit && ui.edit.dia; const d = drillOf(key); return d && diaOf(d); }
+function diaStop(reset) {
+  cancelAnimationFrame(ANIM.raf); ANIM.raf = 0;
+  const r = ANIM.root; if (reset && r && r.isConnected) { r.querySelectorAll('[data-e]').forEach(g => g.removeAttribute('transform')); r.querySelectorAll('[data-a]').forEach(g => g.style.opacity = ''); r.querySelectorAll('[data-tmp]').forEach(g => g.remove()); const b = r.querySelector('[data-act=diaplay]'); if (b) b.textContent = '▶ Play'; const st = r.querySelector('.dstep'); if (st) st.textContent = ''; }
+  if (reset) ANIM.root = null;
+}
+function diaFrame(now) {
+  const r = ANIM.root, tl = ANIM.tl; if (!r || !r.isConnected) { diaStop(false); return; }
+  const hold = 1.4, t = (((now - ANIM.base) / 1000) * (ANIM.slow ? .5 : 1)) % (tl.total + hold);
+  const svg = r.querySelector('svg.dsvg'); if (!svg) return;
+  tl.ents.forEach(e => {
+    let dx = 0, dy = 0, vis = !e.tmp, pos = null;
+    e.segs.forEach(sg => {
+      if (t >= sg.t1) { if (!sg.tmp) { dx += sg.dx; dy += sg.dy; } else { vis = false; } }
+      else if (t >= sg.t0) { let f = (t - sg.t0) / (sg.t1 - sg.t0); f = sg.ease === 'out' ? 1 - Math.pow(1 - f, 3) : f * f * (3 - 2 * f); const q = pointAt(sg.pts, f); if (sg.tmp) { vis = true; pos = q; } else { dx += q[0] - sg.pts[0][0]; dy += q[1] - sg.pts[0][1]; } }
+    });
+    let el = svg.querySelector(`[data-e="${e.id}"]`);
+    if (e.tmp) { if (!el) { el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.setAttribute('r', '1.35'); el.setAttribute('fill', '#fff'); el.setAttribute('stroke', '#13200f'); el.setAttribute('stroke-width', '.4'); el.setAttribute('data-e', e.id); el.setAttribute('data-tmp', '1'); svg.appendChild(el); } el.setAttribute('cx', pos ? pos[0].toFixed(2) : e.segs[0].pts[0][0]); el.setAttribute('cy', pos ? pos[1].toFixed(2) : e.segs[0].pts[0][1]); el.style.display = vis ? '' : 'none'; }
+    else if (el) el.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+  });
+  const g = tl.groups.find(x => t >= x.t0 && t < x.t1 + .6) || null, gi = g ? tl.groups.indexOf(g) : (t >= tl.total ? tl.groups.length : -1);
+  svg.querySelectorAll('[data-a]').forEach(a => { const i = +a.dataset.a, k = tl.groups.findIndex(x => x.arrows.includes(i)); a.style.opacity = k === gi ? 1 : k < gi ? .45 : .22; });
+  const st = r.querySelector('.dstep'); if (st) st.textContent = g ? g.label : '';
+  ANIM.raf = requestAnimationFrame(diaFrame);
+}
+function diaPlay(root) {
+  if (!root) return; const dia = diaFor(root.dataset.dk), tl = dia && diaTimeline(dia); if (!tl) return;
+  if (ANIM.root === root && ANIM.raf) { // pause
+    ANIM.paused = true; ANIM.pausedAt = performance.now(); cancelAnimationFrame(ANIM.raf); ANIM.raf = 0; const b = root.querySelector('[data-act=diaplay]'); if (b) b.textContent = '▶ Play'; return;
+  }
+  if (ANIM.root === root && ANIM.paused) { ANIM.base += performance.now() - ANIM.pausedAt; ANIM.paused = false; }
+  else { diaStop(true); ANIM.root = root; ANIM.tl = tl; ANIM.base = performance.now(); ANIM.paused = false; }
+  const b = root.querySelector('[data-act=diaplay]'); if (b) b.textContent = '❚❚ Pause';
+  ANIM.raf = requestAnimationFrame(diaFrame);
 }
 
 /* ---- diagram editor (for your own drills) ---- */
@@ -346,7 +431,7 @@ function diaEditor() {
   return `<div class="f"><span class="lbl">Diagram</span>
     <p class="hint">Pick a tool, then tap the pitch. ${esc(TOOLHINT[ui.tool] || 'Tap where it goes.')}</p>
     <div class="chips" role="group" aria-label="Diagram tools">${TOOLS.map(([k, l]) => `<button class="btn${ui.tool === k ? ' cur' : ''}" data-act="tool" data-t="${k}" aria-pressed="${ui.tool === k}">${l}</button>`).join('')}</div>
-    ${diaSvg(dia, { edit: true, pend: ui.pend, label: 'Diagram editor' })}
+    <div class="dia" data-dk="__edit">${diaSvg(dia, { edit: true, pend: ui.pend, label: 'Diagram editor' })}${animCtl(dia)}</div>
     <div class="row"><button class="btn sm" data-act="diaundo" ${dia.items.length ? '' : 'disabled'}>Undo</button><button class="btn sm danger" data-act="diaclear" ${dia.items.length ? '' : 'disabled'}>${ui.confirm === 'diaclear' ? 'Tap again to clear' : 'Clear all'}</button>
       <label class="row" style="gap:6px"><input type="checkbox" data-f="number" ${ui.number ? 'checked' : ''}> Number the arrows</label></div>
     <div class="f"><label class="lbl" for="e-cap">Diagram note (optional)</label><input type="text" id="e-cap" data-f="dcap" value="${esc(dia.cap || '')}" maxlength="120" placeholder="Blue attacks, red defends"></div></div>`;
@@ -578,7 +663,7 @@ function runView() {
 function render() {
   const v = ui.view;
   $('#app').innerHTML = v === 'run' ? runView() : nav() + (v === 'plan' ? planView() : v === 'pick' ? pickView() : v === 'drills' ? drillsView() : v === 'edit' ? editView() : sessionsView());
-  if (v === 'run') runText();
+  if (v === 'run') { runText(); diaStop(true); const r = $('.dia'); if (r) diaPlay(r); } else if (ANIM.root && !ANIM.root.isConnected) diaStop(false);
 }
 
 /* ============ actions ============ */
@@ -667,6 +752,8 @@ function importBackup(text) {
 }
 
 document.addEventListener('click', e => {
+  const ctl = e.target.closest && e.target.closest('[data-act=diaplay],[data-act=diaslow]');
+  if (ctl) { if (ctl.dataset.act === 'diaplay') diaPlay(ctl.closest('.dia')); else { if (ANIM.raf) { const nw = performance.now(), tn = (nw - ANIM.base) * (ANIM.slow ? .5 : 1); ANIM.slow = !ANIM.slow; ANIM.base = nw - tn / (ANIM.slow ? .5 : 1); } else ANIM.slow = !ANIM.slow; document.querySelectorAll('[data-act=diaslow]').forEach(b => { b.textContent = ANIM.slow ? 'Slow: on' : 'Slow'; b.setAttribute('aria-pressed', ANIM.slow); }); } return; }
   const sv = e.target.closest && e.target.closest('svg[data-dia]');
   if (sv && ui.edit) { const r = sv.getBoundingClientRect(); diaTap((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 70); render(); return; }
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'LABEL') return;

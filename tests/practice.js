@@ -87,6 +87,35 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { fails
   await page.click('.item [data-act=toggle]');
   ok(await page.locator('.item svg.dsvg').count() === 1, 'plan item detail shows the diagram');
   await page.click('[data-act=view][data-v=drills]');
+  // ---- animation ----
+  ok(await page.evaluate(() => SEEDS.filter(d => diaOf(d).items.some(i => i.k === 'a')).every(d => { const t = diaTimeline(diaOf(d)); return t && t.total > 1 && t.groups.length >= 1; })), 'every starter drill with arrows has an animation timeline');
+  ok(await page.evaluate(() => SEEDS.filter(d => !diaOf(d).items.some(i => i.k === 'a')).map(d => d.id).join()) === 'seed-stretch,seed-juggle', 'only the stretch and juggling diagrams have nothing to animate');
+  ok(await page.evaluate(() => { const t = diaTimeline(diaOf(drillOf('seed-shootlines'))); return t.groups.length === 3 && t.ents.some(e => e.k === 'p' && e.segs.length) && t.ents.some(e => e.k === 'b' && e.segs.length >= 3); }), 'shooting drill: 3 steps, a player runs and the one ball travels through all three');
+  ok(await page.evaluate(() => { const t = diaTimeline(diaOf(drillOf('seed-turnshoot'))); const b = t.ents.find(e => e.k === 'b' && e.segs.length); return t.groups.length === 3 && b.segs.length === 3 && !t.ents.some(e => e.tmp); }), 'dribble-turn-shoot: the same ball is dribbled, dribbled and shot (no stray balls)');
+  await page.clock.runFor(5000);                                              // let earlier two-tap confirmations time out
+  await page.fill('#search', 'shoot'); await page.click('#list [data-act=toggle]');
+  ok(await page.locator('#list [data-act=diaplay]').count() >= 1, 'drills with movement have a Play button');
+  await page.locator('#list [data-act=diaplay]').first().click();
+  ok((await page.locator('#list [data-act=diaplay]').first().innerText()).includes('Pause'), 'Play turns into Pause');
+  await page.clock.runFor(1500);
+  const moved = await page.evaluate(() => [...document.querySelectorAll('#list [data-e]')].filter(g => g.getAttribute('transform') && g.getAttribute('transform') !== 'translate(0.00 0.00)').length);
+  ok(moved >= 1, 'players and balls move while it plays (' + moved + ' moving)');
+  ok(/Step 1 of 3/.test(await page.locator('#list .dstep').first().innerText()), 'step text shows: ' + await page.locator('#list .dstep').first().innerText());
+  await page.locator('#list [data-act=diaplay]').first().click();           // pause
+  const tf1 = await page.evaluate(() => [...document.querySelectorAll('#list [data-e]')].map(g => g.getAttribute('transform')).join('|'));
+  await page.clock.runFor(1500);
+  const tf2 = await page.evaluate(() => [...document.querySelectorAll('#list [data-e]')].map(g => g.getAttribute('transform')).join('|'));
+  ok(tf1 === tf2, 'pause freezes the movement' + (tf1 === tf2 ? '' : ' :: ' + tf1 + ' vs ' + tf2));
+  await page.locator('#list [data-act=diaplay]').first().click();           // resume
+  await page.clock.runFor(1200);
+  const tf3 = await page.evaluate(() => [...document.querySelectorAll('#list [data-e]')].map(g => g.getAttribute('transform')).join('|'));
+  ok(tf3 !== tf2, 'resume carries on');
+  await page.locator('#list [data-act=diaslow]').first().click();
+  ok((await page.locator('#list [data-act=diaslow]').first().innerText()).includes('on'), 'slow mode toggles');
+  await page.locator('#list [data-act=diaslow]').first().click();
+  await page.clock.runFor(30000);
+  ok(await page.evaluate(() => ANIM.raf > 0), 'it keeps looping');
+  await page.fill('#search', '');
   // custom diagram editor
   await page.click('[data-act=newdrill]');
   await page.fill('#e-name', 'My drill');
@@ -146,6 +175,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { fails
   await page.click('[data-act=view][data-v=plan]');
   await page.click('[data-act=run]');
   ok(await page.locator('#runClock').innerText() === '2:00', 'run starts at the first drill time');
+
   await page.clock.runFor(30000);
   ok(await page.locator('#runClock').innerText() === '1:30', 'counts down');
   await page.click('[data-act=runpause]');
