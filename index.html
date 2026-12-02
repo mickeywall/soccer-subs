@@ -830,6 +830,11 @@ function removeFromTeam(id) {
   const r = R(id); if (r) r.here = false;
   S.setup.gks = S.setup.gks.filter(x => x !== id); S.setup.edited = false;
 }
+async function refreshApp() {                 // forget the saved copies of the app (your roster and games stay) and load the newest files
+  try { const rs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : []; await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+  try { const ks = window.caches ? await caches.keys() : []; await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
 function addPlayers(text) {
   const t = TEAM();
   text.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).forEach(name => {
@@ -973,7 +978,8 @@ function setupView() {
 
   ${voiceCard()}
 
-  ${S.roster.some(r => r.tot) ? `<button class="btn danger sm" data-act="resettot">${ui.confirm === 'resettot' ? 'Tap again to clear totals' : 'Reset tournament totals' + (TEAM() ? ' (this team)' : '')}</button>` : ''}`;
+  ${S.roster.some(r => r.tot) ? `<button class="btn danger sm" data-act="resettot">${ui.confirm === 'resettot' ? 'Tap again to clear totals' : 'Reset tournament totals' + (TEAM() ? ' (this team)' : '')}</button>` : ''}
+  <p class="hint" style="text-align:center">Sideline Subs version 8 · <button class="btn sm ghost" data-act="refreshapp">Get the latest version</button></p>`;
 }
 
 function chip(g, id) {            // bench player
@@ -1241,6 +1247,7 @@ function act(a, d) {
     case 'test': audio(); testAlert(); return;
     case 'testlater': testLater(15); return;
     case 'sound': S.sound = !S.sound; audio(); break;
+    case 'refreshapp': refreshApp(); return;
     case 'resettot':
       if (ui.confirm === 'resettot') { S.roster.forEach(r => { r.tot = 0; }); S.games = 0; S.results = []; ui.confirm = null; S.setup.edited = false; }
       else { ui.confirm = 'resettot'; setTimeout(() => { if (ui.confirm === 'resettot') { ui.confirm = null; render(); } }, 3500); }

@@ -192,6 +192,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { fails
   ok(/Session complete/i.test(await page.locator('#app').innerText()), 'finishing the last drill ends the session');
   await page.click('[data-act=runend]');
   ok(await page.locator('[data-act=run]').count() === 1, 'back on the plan');
+  // get the latest version button keeps your data
+  await page.evaluate(() => { S.sessions[0].name = 'keep me'; save(); });
+  ok(/version \d+/i.test(await page.locator('#app').innerText()), 'the version number is shown');
+  await Promise.all([page.waitForNavigation(), page.click('[data-act=refreshapp]')]);
+  await page.waitForTimeout(300);
+  ok(/\?v=\d+/.test(page.url()) && await page.evaluate(() => S.sessions.some(x => x.name === 'keep me') && S.drills.length > 20), 'get-the-latest reloads with a fresh address and keeps your drills and sessions');
   // persistence
   await page.reload();
   ok(await page.evaluate(() => S.sessions.length === 2 && cur() && cur().items.length === 2), 'everything survives a reload');

@@ -98,6 +98,7 @@ textarea{min-height:84px;resize:vertical}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
+const VERSION = 8;
 const KEY = 'sidelineSubs.practice.v1', MAIN = 'sidelineSubs.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -660,9 +661,15 @@ function runView() {
     <button class="btn danger sm" data-act="runend">${ui.confirm === 'runend' ? 'Tap again to stop the session' : 'Stop session'}</button></section>`;
 }
 
+async function refreshApp() {                 // forget the saved copies of the app (your drills and sessions stay) and load the newest files
+  try { const rs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : []; await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+  try { const ks = window.caches ? await caches.keys() : []; await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+function footer() { return `<p class="hint" style="text-align:center">Practice planner version ${VERSION} · <button class="btn sm ghost" data-act="refreshapp">Get the latest version</button></p>`; }
 function render() {
   const v = ui.view;
-  $('#app').innerHTML = v === 'run' ? runView() : nav() + (v === 'plan' ? planView() : v === 'pick' ? pickView() : v === 'drills' ? drillsView() : v === 'edit' ? editView() : sessionsView());
+  $('#app').innerHTML = v === 'run' ? runView() : nav() + (v === 'plan' ? planView() : v === 'pick' ? pickView() : v === 'drills' ? drillsView() : v === 'edit' ? editView() : sessionsView()) + footer();
   if (v === 'run') { runText(); diaStop(true); const r = $('.dia'); if (r) diaPlay(r); } else if (ANIM.root && !ANIM.root.isConnected) diaStop(false);
 }
 
@@ -720,6 +727,7 @@ function act(a, d) {
       break;
     case 'restoreseeds': SEEDS.forEach(x => { if (!S.drills.some(y => y.id === x.id)) S.drills.push(Object.assign({}, x)); }); break;
     case 'export': exportBackup(); return;
+    case 'refreshapp': refreshApp(); return;
     case 'run': runStart(); break;
     case 'runpause': { const r = ui.run; if (r && !r.done) { if (r.running) { r.left = r.endAt - Date.now(); r.running = false; } else { r.endAt = Date.now() + r.left; r.running = true; } } break; }
     case 'runnext': runGo(ui.run.i + 1, false); break;

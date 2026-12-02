@@ -1,5 +1,5 @@
 /* Sideline Subs service worker: offline cache + notification button taps (from phone or Pixel Watch). */
-const CACHE = 'sideline-subs-v7';
+const CACHE = 'sideline-subs-v8';
 const ASSETS = ['./', './index.html', './share.js', './watch.html', './practice.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const net = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 3000))]);
+      const net = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 3000))]);
       if (net.ok) cache.put(key, net.clone());
       return net;
     } catch (err) {
